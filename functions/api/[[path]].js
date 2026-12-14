@@ -175,7 +175,6 @@ async function handle(request,env){
   const id=crypto.randomUUID(),guestKey=user?null:randomHex(32),author=user?user.username:guestName;
   await env.DB.prepare("INSERT INTO tickets(id,user_id,guest_name,guest_email,access_hash,subject,status,priority,created_at,updated_at) VALUES(?,?,?,?,?,?,'open','normal',datetime('now'),datetime('now'))").bind(id,user?.id||null,user?null:guestName,user?null:guestEmail,guestKey?await sha256(guestKey):null,subject).run();
   await env.DB.prepare("INSERT INTO comments(id,ticket_id,user_id,author_name,body,created_at) VALUES(?,?,?,?,?,datetime('now'))").bind(crypto.randomUUID(),id,user?.id||null,author,message).run();
-  if(isAdmin(user,env)&&ticket.user_id&&ticket.user_id!==user.id){await env.DB.prepare("INSERT INTO notifications(id,user_id,title,body,href,kind,created_at) VALUES(?,?,?,?,?,'support',datetime('now'))").bind(crypto.randomUUID(),ticket.user_id,"Ответ поддержки",ticket.subject,"/support/my-ticket.html?id="+encodeURIComponent(id)).run();}
   const ticketUrl="/support/ticket.html?id="+encodeURIComponent(id)+(guestKey?"&key="+encodeURIComponent(guestKey):"");
   return json({ticket:{id,subject,status:"open",url:ticketUrl}},201);
  }
